@@ -1,0 +1,21 @@
+[Unit]
+Description=ARe TITAN X — Creative & Compliance OS
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/user/titanx
+ExecStart=/usr/bin/npm start
+Environment=PORT=3000
+Environment=TITANX_DATA=/home/user/titanx/data
+Environment=TITANX_SECRET=CHANGE_ME
+Restart=on-failure
+RestartSec=5
+User=titanx
+Group=titanx
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/home/user/titanx/data /home/user/titanx/dist
+
+[Install]
+WantedBy=multi-user.target

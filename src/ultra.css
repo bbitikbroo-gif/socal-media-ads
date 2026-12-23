@@ -1,0 +1,55 @@
+/* ULTRA 2.0 Super Admin — premium dark design system */
+.ultra { --u-bg: #070B16; --u-side: #0B1220; --u-card: #111B2E; --u-blue: #3B82F6; --u-purple: #8B5CF6; --u-cyan: #06B6D4; --u-green: #10B981; --u-amber: #F59E0B; --u-red: #EF4444; --u-line: #1E2A44; --u-text: #E5EAF4; --u-muted: #8B98B8; background: var(--u-bg); color: var(--u-text); min-height: 100vh; font-family: 'Inter Variable', system-ui, sans-serif; }
+.ultra * { box-sizing: border-box; }
+.ultra-layout { display: flex; min-height: 100vh; }
+.ultra-side { width: 264px; flex-shrink: 0; background: linear-gradient(180deg, var(--u-side), #080E1B); border-right: 1px solid var(--u-line); padding: 18px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; transition: width .2s; }
+.ultra-side.mini { width: 72px; }
+.ultra-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 18px; }
+.ultra-logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--u-blue), var(--u-purple)); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+.ultra-brand b { font-size: 15px; letter-spacing: .02em; }
+.ultra-brand span { display: block; font-size: 10px; color: var(--u-muted); letter-spacing: .14em; text-transform: uppercase; }
+.ultra-side.mini .ultra-brand div:last-child, .ultra-side.mini .ultra-sec, .ultra-side.mini .ultra-nav span { display: none; }
+.ultra-sec { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--u-muted); margin: 18px 8px 8px; }
+.ultra-nav { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 9px; border: 0; background: transparent; color: var(--u-muted); font-size: 13.5px; cursor: pointer; text-align: left; }
+.ultra-nav:hover { background: #131F38; color: var(--u-text); }
+.ultra-nav.on { background: linear-gradient(90deg, rgba(59,130,246,.18), rgba(139,92,246,.12)); color: #fff; box-shadow: inset 2px 0 0 var(--u-blue); }
+.ultra-nav svg { flex-shrink: 0; }
+.ultra-main { flex: 1; min-width: 0; padding: 22px 26px 40px; max-width: 1600px; margin: 0 auto; width: 100%; }
+.ultra-top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.ultra-top h1 { font-size: 22px; margin: 0; font-family: 'Space Grotesk Variable', system-ui, sans-serif; }
+.ultra-top .sub { color: var(--u-muted); font-size: 13px; margin-top: 2px; }
+.ultra-grid { display: grid; gap: 14px; }
+.ultra-cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.ultra-card { background: linear-gradient(180deg, #121E36, var(--u-card)); border: 1px solid var(--u-line); border-radius: 14px; padding: 16px; position: relative; overflow: hidden; }
+.ultra-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, var(--u-blue), var(--u-purple), var(--u-cyan)); opacity: .7; }
+.ultra-card .k { color: var(--u-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.ultra-card .v { font-size: 28px; font-weight: 700; margin: 6px 0 2px; font-family: 'Space Grotesk Variable', system-ui, sans-serif; }
+.ultra-card .d { font-size: 12px; }
+.up { color: var(--u-green); } .down { color: var(--u-red); }
+.ultra-panel { background: var(--u-card); border: 1px solid var(--u-line); border-radius: 14px; padding: 18px; }
+.ultra-panel h3 { margin: 0 0 12px; font-size: 15px; }
+.ultra-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ultra-table th { text-align: left; color: var(--u-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border-bottom: 1px solid var(--u-line); }
+.ultra-table td { padding: 9px 10px; border-bottom: 1px solid #16223C; vertical-align: middle; }
+.ultra-table tr:hover td { background: #0F1A30; }
+.ultra-input, .ultra-select { background: #0B1526; border: 1px solid var(--u-line); color: var(--u-text); border-radius: 9px; padding: 8px 11px; font-size: 13px; }
+.ultra-btn { background: linear-gradient(135deg, var(--u-blue), #2563EB); color: #fff; border: 0; border-radius: 9px; padding: 8px 14px; font-size: 13px; cursor: pointer; font-weight: 600; }
+.ultra-btn:hover { filter: brightness(1.15); }
+.ultra-btn.ghost { background: #16223C; color: var(--u-text); border: 1px solid var(--u-line); }
+.ultra-btn.danger { background: linear-gradient(135deg, #DC2626, #B91C1C); }
+.ultra-btn.sm { padding: 5px 10px; font-size: 12px; }
+.ultra-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #16223C; color: var(--u-muted); border: 1px solid var(--u-line); }
+.ultra-badge.ok { background: rgba(16,185,129,.14); color: var(--u-green); border-color: rgba(16,185,129,.35); }
+.ultra-badge.warn { background: rgba(245,158,11,.14); color: var(--u-amber); border-color: rgba(245,158,11,.35); }
+.ultra-badge.bad { background: rgba(239,68,68,.14); color: var(--u-red); border-color: rgba(239,68,68,.35); }
+.ultra-badge.info { background: rgba(59,130,246,.14); color: var(--u-blue); border-color: rgba(59,130,246,.35); }
+.ultra-modal-bg { position: fixed; inset: 0; background: rgba(3,6,14,.7); display: grid; place-items: center; z-index: 50; padding: 20px; }
+.ultra-modal { background: var(--u-card); border: 1px solid var(--u-line); border-radius: 16px; padding: 22px; max-width: 480px; width: 100%; }
+.ultra-modal h3 { margin: 0 0 10px; }
+.ultra-modal p { color: var(--u-muted); font-size: 13.5px; }
+.ultra-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ultra-muted { color: var(--u-muted); font-size: 12.5px; }
+.ultra-chart { width: 100%; height: 120px; }
+.ultra-skel { background: linear-gradient(90deg, #111B2E 25%, #1A2A4A 50%, #111B2E 75%); background-size: 200% 100%; animation: uSh 1.2s infinite; border-radius: 10px; height: 90px; }
+@keyframes uSh { to { background-position: -200% 0; } }
+@media (max-width: 900px) { .ultra-side { width: 72px; } .ultra-side .ultra-brand div:last-child, .ultra-side .ultra-sec, .ultra-side .ultra-nav span { display: none; } .ultra-main { padding: 16px; } }

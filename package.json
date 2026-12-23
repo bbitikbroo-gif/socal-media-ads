@@ -1,0 +1,40 @@
+{
+  "name": "are-titan-x",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "vite build",
+    "start": "node server/index.js",
+    "dev": "vite build && node server/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "ARe TITAN X — AI Creative & Advertising Compliance OS",
+  "dependencies": {
+    "@fontsource/noto-sans-bengali": "^5.3.1",
+    "better-sqlite3": "^12.11.1",
+    "express": "^5.3.0",
+    "mediabunny": "^1.66.8",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@xyflow/react": "^13.1.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "type": "module",
+  "private": true
+}
