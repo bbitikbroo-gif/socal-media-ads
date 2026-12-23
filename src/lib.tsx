@@ -1,9 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { supabase, signUp, signIn, signOut, resetPassword, updatePassword, getCurrentUser } from './supabase';
 
 const store = (() => { try { localStorage.setItem('_t', '1'); return localStorage; } catch { const m: Record<string, string> = {}; return { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v; }, removeItem: (k: string) => { delete m[k]; } }; } })();
 export { store };
 export const getToken = () => store.getItem('titanx.token');
 export const setToken = (t: string | null) => (t ? store.setItem('titanx.token', t) : store.removeItem('titanx.token'));
+
+// Supabase auth integration (optional cloud auth, works alongside local token auth)
+export const supabaseAuth = {
+  signUp: (email: string, password: string, fullName?: string) => signUp(email, password, fullName),
+  signIn: (email: string, password: string) => signIn(email, password),
+  signOut: () => signOut(),
+  resetPassword: (email: string) => resetPassword(email),
+  updatePassword: (newPassword: string) => updatePassword(newPassword),
+  getCurrentUser: () => getCurrentUser(),
+};
 
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const form = body instanceof FormData;

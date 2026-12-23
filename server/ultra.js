@@ -205,6 +205,11 @@ export function ultraRoutes(app, { wrap, adminOnly, publicUser, can }) {
       mediaFiles: (() => { try { return fs.readdirSync(path.join(DATA, 'media')).length; } catch { return 0; } })(),
       storageMB: +(storageBytes / MB).toFixed(1),
       integrations: publicStatus(),
+      supabase: {
+        configured: !!process.env.VITE_SUPABASE_URL && !!process.env.VITE_SUPABASE_ANON_KEY,
+        projectRef: 'kritltyrvplhhnqcqshe',
+        url: process.env.VITE_SUPABASE_URL || 'not configured',
+      },
     };
   }));
 
