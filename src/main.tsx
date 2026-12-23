@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './styles.css';
-import { LayoutDashboard, FolderKanban, Workflow, Image, Clapperboard, Library, ShieldCheck, ScanSearch, FileWarning, Languages, ClipboardCheck, Bot, Plug, LayoutTemplate, Settings2, Menu, PanelLeft, Maximize2, Minimize2, LogOut, Sparkles, OctagonX, Crown } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Workflow, Image, Clapperboard, Library, ShieldCheck, ScanSearch, FileWarning, Languages, ClipboardCheck, Bot, Plug, LayoutTemplate, Settings2, Menu, PanelLeft, Maximize2, Minimize2, LogOut, Sparkles, OctagonX, Crown, User, Mail } from 'lucide-react';
 import { api, setToken, getToken, store, AppProvider, useApp, useApi } from './lib';
 import { Field } from './ui';
 import Background from './Background';
@@ -17,6 +17,8 @@ import { Compliance, Auditor, Rejections } from './pages/Compliance';
 import Multilingual from './pages/Multilingual';
 import { Agents, Integrations, Templates, Admin } from './pages/System';
 import { UltraAdmin } from './pages/UltraAdmin';
+import { ResetPassword } from './pages/ResetPassword';
+import { Profile } from './pages/Profile';
 const Whiteboard = lazy(() => import('./pages/Whiteboard'));
 
 const NAV: [string, string, any, any][] = [
@@ -24,7 +26,7 @@ const NAV: [string, string, any, any][] = [
   ['image', 'Image Studio', Image, ImageStudio], ['video', 'Video & Motion', Clapperboard, VideoStudio], ['assets', 'Asset Library', Library, Assets],
   ['reviews', 'Approvals & Exports', ClipboardCheck, Reviews], ['compliance', 'Compliance Center', ShieldCheck, Compliance], ['auditor', 'Landing Auditor', ScanSearch, Auditor],
   ['rejections', 'Rejection Analysis', FileWarning, Rejections], ['languages', 'Multilingual', Languages, Multilingual], ['agents', 'AI Agents', Bot, Agents],
-  ['integrations', 'Integrations', Plug, Integrations], ['templates', 'Templates', LayoutTemplate, Templates], ['admin', 'Super Admin', Settings2, Admin], ['ultra', 'Ultra Admin 2.0', Crown, UltraAdmin],
+  ['integrations', 'Integrations', Plug, Integrations], ['templates', 'Templates', LayoutTemplate, Templates], ['admin', 'Super Admin', Settings2, Admin], ['ultra', 'Ultra Admin 2.0', Crown, UltraAdmin], ['profile', 'Profile', User, Profile], ['reset-password', 'Reset Password', Mail, ResetPassword],
 ];
 export const THEMES = ['electric', 'violet', 'cyan', 'emerald', 'graphite'];
 
@@ -99,6 +101,7 @@ function Auth({ needsSetup, onDone }: { needsSetup: boolean; onDone: (s: any) =>
         <Field label={needsSetup ? 'Password (10+ characters)' : 'Password'}><input type="password" required minLength={needsSetup ? 10 : 1} value={f.password || ''} onChange={set('password')} autoComplete={needsSetup ? 'new-password' : 'current-password'} /></Field>
         {err && <div className="badge bad !whitespace-normal">{err}</div>}
         <button className="btn primary w-full" disabled={busy}>{needsSetup ? 'Create owner account' : 'Sign in'}</button>
+        {!needsSetup && <p className="text-xs muted text-center">Forgot your password? <a href="#/reset-password" className="text-[var(--c)] underline">Reset password</a></p>}
       </form>
     </div>
   );
