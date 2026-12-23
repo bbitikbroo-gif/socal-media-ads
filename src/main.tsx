@@ -19,6 +19,7 @@ import { Agents, Integrations, Templates, Admin } from './pages/System';
 import { UltraAdmin } from './pages/UltraAdmin';
 import { ResetPassword } from './pages/ResetPassword';
 import { Profile } from './pages/Profile';
+import { OwnerSetup } from './pages/OwnerSetup';
 const Whiteboard = lazy(() => import('./pages/Whiteboard'));
 
 const NAV: [string, string, any, any][] = [
@@ -108,17 +109,29 @@ function Auth({ needsSetup, onDone }: { needsSetup: boolean; onDone: (s: any) =>
 }
 
 function Root() {
-  const [state, setState] = useState<any>({ loading: true });
+  const [state, setState] = useState<any>({ loading: true, ownerSetup: false });
   useEffect(() => {
     (async () => {
       try {
         if (getToken()) { try { return setState(await api('/me')); } catch { setToken(null); } }
-        setState(await api('/setup'));
+        const setup = await api('/setup');
+        setState((prev: any) => ({ ...prev, ...setup }));
+        // If setup already done, check if owner needs first-time password setup
+        if (!setup.needsSetup) {
+          try {
+            const os = await api('/owner-setup-status');
+            if (os.needsSetup) {
+              setState((prev: any) => ({ ...prev, ownerSetup: true, needsSetup: true }));
+              return;
+            }
+          } catch { /* owner-setup-status not available yet; continue to login */ }
+        }
       } catch (e: any) { setState({ error: e.message }); }
     })();
   }, []);
   if (state.loading) return <p className="p-8">Loading…</p>;
   if (state.error) return <p className="p-8">Cannot reach the server: {state.error}</p>;
+  if (state.ownerSetup) return <OwnerSetup />;
   if (!state.user) return <Auth needsSetup={state.needsSetup} onDone={setState} />;
   return <AppProvider user={state.user} perms={state.perms}><Shell /></AppProvider>;
 }

@@ -101,6 +101,43 @@ app.post('/api/login', wrap((req) => {
   return session(u);
 }));
 
+// Owner first-time password setup (only when owner account exists but has no valid password)
+const validatePasswordStrength = (pw) => {
+  const errors = [];
+  if (pw.length < 10) errors.push('Password must be at least 10 characters');
+  if (!/[A-Z]/.test(pw)) errors.push('Password must contain at least one uppercase letter');
+  if (!/[a-z]/.test(pw)) errors.push('Password must contain at least one lowercase letter');
+  if (!/[0-9]/.test(pw)) errors.push('Password must contain at least one number');
+  if (!/[^A-Za-z0-9]/.test(pw)) errors.push('Password must contain at least one special character');
+  return errors;
+};
+
+app.get('/api/owner-setup-status', (_q, res) => {
+  const owner = db.prepare('SELECT id, email, role, active, setup_token, setup_token_expires FROM users WHERE role=? AND active=1').get('owner');
+  if (!owner) return res.json({ needsSetup: false, hasToken: false });
+  const hasValidToken = owner.setup_token && owner.setup_token_expires && Date.now() < owner.setup_token_expires;
+  res.json({ needsSetup: !owner.hash, hasToken: !!hasValidToken, email: owner.email, role: owner.role });
+});
+
+app.post('/api/owner-setup-password', wrap((req) => {
+  limit('owner-setup', 5);
+  const { token, password, confirmPassword } = req.body || {};
+  if (!token || !password || !confirmPassword) throw new HttpError(400, 'Token, password, and confirmation are required');
+  if (password !== confirmPassword) throw new HttpError(400, 'Passwords do not match');
+  const strengthErrors = validatePasswordStrength(password);
+  if (strengthErrors.length) throw new HttpError(400, strengthErrors.join('. '));
+
+  const owner = db.prepare('SELECT * FROM users WHERE role=? AND active=1').get('owner');
+  if (!owner) throw new HttpError(404, 'Owner account not found');
+  if (!owner.setup_token || owner.setup_token !== token.trim()) throw new HttpError(403, 'Invalid setup token');
+  if (!owner.setup_token_expires || Date.now() >= owner.setup_token_expires) throw new HttpError(403, 'Setup token expired');
+  if (owner.hash) throw new HttpError(409, 'Password already set');
+
+  db.prepare('UPDATE users SET hash=?, setup_token=NULL, setup_token_expires=NULL WHERE id=?').run(hashPw(password), owner.id);
+  audit(owner.email, 'owner.password.setup', owner.id);
+  return session(owner);
+}));
+
 app.use('/api', (req, _res, next) => {
   const token = (req.headers.authorization || '').replace('Bearer ', '');
   const s = token && db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.active=1').get(sha(token), Date.now());
