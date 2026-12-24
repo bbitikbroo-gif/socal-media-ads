@@ -138,21 +138,6 @@ app.post('/api/owner-setup-password', wrap((req) => {
   return session(owner);
 }));
 
-// Password reset via reset token (admin-assisted recovery, no email dependency)
-app.post('/api/auth/generate-reset-token', adminOnly, wrap((req) => {
-  limit('gen-reset-token', 5);
-  const { email } = req.body || {};
-  if (!email) throw new HttpError(400, 'Email is required');
-  const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email.toLowerCase());
-  if (!u) throw new HttpError(404, 'User not found');
-  const crypto = require('node:crypto');
-  const token = crypto.randomBytes(32).toString('hex');
-  const expires = Date.now() + 60 * 60 * 1000; // 1 hour
-  db.prepare('UPDATE users SET reset_token=?, reset_token_expires=? WHERE id=?').run(token, expires, u.id);
-  audit(req.user.email, 'auth.reset-token.generate', u.id, email);
-  return { token, expiresAt: new Date(expires).toISOString() };
-}));
-
 app.post('/api/auth/reset-password', wrap((req) => {
   limit('reset-password', 5);
   const { token, password, confirmPassword } = req.body || {};
@@ -177,6 +162,20 @@ app.use('/api', (req, _res, next) => {
   req.user = s; req.token = sha(token);
   next();
 });
+
+// Password reset via reset token (admin-assisted recovery, no email dependency)
+app.post('/api/auth/generate-reset-token', adminOnly, wrap((req) => {
+  limit('gen-reset-token', 5);
+  const { email } = req.body || {};
+  if (!email) throw new HttpError(400, 'Email is required');
+  const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email.toLowerCase());
+  if (!u) throw new HttpError(404, 'User not found');
+  const token = crypto.randomBytes(32).toString('hex');
+  const expires = Date.now() + 60 * 60 * 1000; // 1 hour
+  db.prepare('UPDATE users SET reset_token=?, reset_token_expires=? WHERE id=?').run(token, expires, u.id);
+  audit(req.user.email, 'auth.reset-token.generate', u.id, email);
+  return { token, expiresAt: new Date(expires).toISOString() };
+}));
 
 app.get('/api/me', (req, res) => res.json({ user: publicUser(req.user), perms: PERMS[req.user.role] }));
 app.post('/api/logout', wrap((req) => { db.prepare('DELETE FROM sessions WHERE token=?').run(req.token); }));
