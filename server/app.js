@@ -138,6 +138,38 @@ app.post('/api/owner-setup-password', wrap((req) => {
   return session(owner);
 }));
 
+// Password reset via reset token (admin-assisted recovery, no email dependency)
+app.post('/api/auth/generate-reset-token', adminOnly, wrap((req) => {
+  limit('gen-reset-token', 5);
+  const { email } = req.body || {};
+  if (!email) throw new HttpError(400, 'Email is required');
+  const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email.toLowerCase());
+  if (!u) throw new HttpError(404, 'User not found');
+  const crypto = require('node:crypto');
+  const token = crypto.randomBytes(32).toString('hex');
+  const expires = Date.now() + 60 * 60 * 1000; // 1 hour
+  db.prepare('UPDATE users SET reset_token=?, reset_token_expires=? WHERE id=?').run(token, expires, u.id);
+  audit(req.user.email, 'auth.reset-token.generate', u.id, email);
+  return { token, expiresAt: new Date(expires).toISOString() };
+}));
+
+app.post('/api/auth/reset-password', wrap((req) => {
+  limit('reset-password', 5);
+  const { token, password, confirmPassword } = req.body || {};
+  if (!token || !password || !confirmPassword) throw new HttpError(400, 'Token, password, and confirmation are required');
+  if (password !== confirmPassword) throw new HttpError(400, 'Passwords do not match');
+  const strengthErrors = validatePasswordStrength(password);
+  if (strengthErrors.length) throw new HttpError(400, strengthErrors.join('. '));
+
+  const u = db.prepare('SELECT * FROM users WHERE reset_token=? AND active=1').get(token.trim());
+  if (!u) throw new HttpError(403, 'Invalid reset token');
+  if (!u.reset_token_expires || Date.now() >= u.reset_token_expires) throw new HttpError(403, 'Reset token expired');
+
+  db.prepare('UPDATE users SET hash=?, reset_token=NULL, reset_token_expires=NULL WHERE id=?').run(hashPw(password), u.id);
+  audit(u.email, 'auth.password.reset', u.id);
+  return session(u);
+}));
+
 app.use('/api', (req, _res, next) => {
   const token = (req.headers.authorization || '').replace('Bearer ', '');
   const s = token && db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.active=1').get(sha(token), Date.now());
