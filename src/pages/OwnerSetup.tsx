@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Key, Mail, LogIn } from 'lucide-react';
 import { api, setToken } from '../lib';
 import { Badge, Card, Field, PageHead } from '../ui';
@@ -22,6 +22,10 @@ export function OwnerSetup() {
       setChecked(true);
     }
   };
+
+  useEffect(() => {
+    checkStatus();
+  }, []);
 
   const strength = (pw: string) => {
     let score = 0;
